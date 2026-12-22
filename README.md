@@ -11,7 +11,8 @@ project's; nothing here is specific to the repository it was written in.
 |---|---|
 | `skills/wf-*/SKILL.md` | the workflow's stages, `wf-explore`, and `wf-flow`, which runs the stages one after another |
 | `commands/wf-*.md` | the slash commands; each starts `wf-flow` at its stage, and `/wf-continue` resumes a change |
-| `.opencode/agents/wf-stage.md` | the subagent each stage runs in, so stages do not share a context |
+| `.opencode/agents/gaw-worker.md` | the subagent that runs propose, implement, archive and update |
+| `.opencode/agents/gaw-reviewer.md` | the subagent that runs review-proposal and review |
 | `.opencode/workflow/POLICY.md` | the rules, project-neutral; not edited per project |
 | `.opencode/workflow/PROJECT.template.md` | every slot, empty; the project's copy is its own |
 | `.opencode/workflow/changestat.ts` | the task counter |
@@ -24,6 +25,8 @@ project's; nothing here is specific to the repository it was written in.
 
 ## Installing it
 
+Needs opencode 2.
+
 The skills and the commands live at this repository's root; in the project that uses them they
 belong under `.opencode/`, which is where opencode looks. With `$DEST` the project's root:
 
@@ -31,7 +34,7 @@ belong under `.opencode/`, which is where opencode looks. With `$DEST` the proje
 mkdir -p "$DEST/.opencode/skills" "$DEST/.opencode/commands" "$DEST/.opencode/plugins" "$DEST/.opencode/agents"
 cp -R skills/wf-* "$DEST/.opencode/skills/"
 cp commands/wf-*.md "$DEST/.opencode/commands/"
-cp .opencode/agents/wf-stage.md "$DEST/.opencode/agents/"
+cp .opencode/agents/gaw-*.md "$DEST/.opencode/agents/"
 cp .opencode/plugins/tasks-todo-sync.ts "$DEST/.opencode/plugins/"
 cp -R .opencode/workflow .opencode/tests "$DEST/.opencode/"
 ```

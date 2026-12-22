@@ -33,7 +33,7 @@ These are properties of the workflow, so a project does not get to configure the
 | `- [ ] N.X` / `- [ ] RN.X` | the task and review-fix checkbox forms the counter and the plugin both parse |
 | `bun .opencode/workflow/changestat.ts [-change <name>] [-verify]` | the task counter: progress per change; `-verify` exits 2 while tasks remain, 1 when it cannot look |
 | `cd .opencode && bun test tests/` | the bundle's own tests — the gate for a workflow edit |
-| `wf-flow` · `wf-stage` | the orchestrator skill and the subagent each stage runs in |
+| `wf-flow` · `gaw-worker` · `gaw-reviewer` | the orchestrator skill, and the subagents the stages run in |
 
 ## Bootstrap
 
@@ -148,20 +148,21 @@ reason to stop, a passing commit is not a reason to stop, and neither is the len
 
 ### Stages run in isolated contexts
 
-`wf-flow` is a thin orchestrator. It runs each stage in a **fresh subagent** — the `wf-stage`
-agent in `.opencode/agents/wf-stage.md` — so the code one stage read does not crowd the next
+`wf-flow` is a thin orchestrator. It runs each stage in a **fresh subagent** — `gaw-reviewer`
+for review-proposal and review, `gaw-worker` for every other stage — so the code one stage read does not crowd the next
 stage's reasoning, and so the orchestrator's own context holds only hand-offs and reports. The
 orchestrator reads `report.md` and the hand-off; it does not read code.
 
-A stage running as a subagent **never asks the user directly**: the `wf-stage` agent has no
+There are two agents so that the stages that judge work can be configured apart from the stages
+that produce it. **The bundle never names a model.** An agent the user has not given one runs on the
+main session's model; `INSTALL.md` says how to give it one.
+
+A stage running as a subagent **never asks the user directly**: neither agent has a
 question tool. Wherever a skill says to ask, the stage instead ends with a hand-off whose `stop` is
 `needs-input`, carrying the questions; the orchestrator asks them and resumes the same subagent with
 the answers. Inside a stage, prefer a further subagent (`explore` for reading, `general` for an
 independent check) for any wide search or second opinion whose detail the stage does not need to
 keep.
-
-Where `wf-stage` is not installed, `general` runs the stages instead — except `implement`, which
-needs `todowrite` and so runs in the orchestrator's own session.
 
 ### The hand-off
 
@@ -300,7 +301,7 @@ review round, no archive.
 
 | | |
 |---|---|
-| **Scope** | a `wf-*` skill, a `wf-*` command, `wf-stage.md`, anything under `.opencode/workflow/`, `tasks-todo-sync.ts`, the bundle's tests |
+| **Scope** | a `wf-*` skill, a `wf-*` command, a `gaw-*` agent, anything under `.opencode/workflow/`, `tasks-todo-sync.ts`, the bundle's tests |
 | **Message** | `docs(wf): <what>` for prose, `fix(wf): <what>` or `refactor(wf): <what>` for the executable parts |
 | **Gate** | the bundle's tests (`cd .opencode && bun test tests/`) green, explicit paths staged |
 

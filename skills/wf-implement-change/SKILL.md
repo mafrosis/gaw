@@ -55,6 +55,9 @@ Implement tasks from a change.
    on that leading identifier, and reports any disagreement with `tasks.md` until it is resolved. A
    todo without an identifier is invisible to it.
 
+   If **todowrite** is not available, say so once and work from `tasks.md` alone: tick each box as
+   its task lands, and ignore the todo instructions below.
+
    `tasks.md` is the durable record; the todo list is a session mirror of it. Where they
    disagree, `tasks.md` wins and the todo list is re-seeded from it. Never invent a todo that has
    no task behind it.

@@ -40,13 +40,18 @@ request. Optionally a **bound**: "only", "stop after <stage>", "up to <stage>".
      ask which stage to start at, recommending one from the change's artifacts and task progress.
    - Record the bound, if the user gave one.
 
-3. **Show the run.** Call **todowrite** with one todo per stage this run expects to reach, from the
+3. **Show the run.** Where **todowrite** is available, call it with one todo per stage this run expects to reach, from the
    starting stage to `archive` or the bound — `wf: review-proposal`, `wf: implement`, and so on.
    Never label one with a task identifier: the task-level list belongs to the implement stage's own
-   session, and a label like `2.1` here would be compared against `tasks.md`.
+   session, and a label like `2.1` here would be compared against `tasks.md`. Where it is not
+   available, print the same list once and skip the todo updates below.
 
-4. **Run the stage.** Mark its todo `in_progress` and launch it with the Task tool,
-   `subagent_type: "wf-stage"`. The prompt carries:
+4. **Run the stage.** Mark its todo `in_progress` and launch it with the **subagent** tool. The
+   agent depends on the stage:
+   - `review-proposal` and `review` — `agent: "gaw-reviewer"`;
+   - every other stage — `agent: "gaw-worker"`.
+
+   Never pass `model`: which model an agent runs on is the user's configuration. The prompt carries:
    - the skill to load: `wf-propose-change`, `wf-review-proposal`, `wf-implement-change`,
      `wf-review-change`, `wf-archive-change` or `wf-update-change`;
    - the change name, or for `propose` the user's description;
@@ -55,12 +60,16 @@ request. Optionally a **bound**: "only", "stop after <stage>", "up to <stage>".
    - the user's own words for this run, verbatim, and any answers already given;
    - that it runs as a `wf-flow` stage and returns a `WF-HANDOFF` block.
 
-   If `wf-stage` is not available, use `general` — except for `implement`, which needs `todowrite`:
-   load `wf-implement-change` and run it in this session instead, then continue from its hand-off.
-   Its task list replaces the stage todos while it runs; re-create the remaining stage todos when
-   it hands off.
+   If the agent does not exist, the bundle is only partly installed: stop, and name the missing
+   file. Do not substitute another agent or run the stage in this session.
 
-5. **Read the hand-off.** Take only the `WF-HANDOFF` block from the subagent's reply; ignore the
+   The subagent runs in the background. Say in one line which stage started, then **end your
+   turn**; its result arrives as a message and starts your next one. Do not poll, and do not begin
+   another stage meanwhile.
+
+5. **Read the hand-off.** A result that lists background work still running is a stage waiting on a
+   subagent of its own, not a finished one: end your turn again and wait for the next result.
+   Otherwise take only the `WF-HANDOFF` block from the subagent's reply; ignore the
    rest. Mark the stage's todo `completed`, and print one line: the stage, its outcome and its
    commit.
 
@@ -69,8 +78,9 @@ request. Optionally a **bound**: "only", "stop after <stage>", "up to <stage>".
 
 6. **Decide, by the tables in `POLICY.md`.** In this order:
    - `stop: needs-input` — ask the questions with the **question** tool, one question each, the
-     stage's recommendation first. Then **resume the same subagent** — the Task tool with the
-     `task_id` it returned — passing the answers, and go back to step 5.
+     stage's recommendation first. Then **resume the same subagent** — the subagent
+     tool with the `sessionID` it returned and the same `agent` — passing the answers, and wait for
+     its result as in step 4.
    - `stop: parked`, `blocked` or `done` — stop.
    - **Loop guard** — the stage was review round 3 or later and its verdict is `Changes required`:
      stop.
@@ -88,7 +98,7 @@ request. Optionally a **bound**: "only", "stop after <stage>", "up to <stage>".
 
 ## Guardrails
 
-- **Never do a stage's work in this context**, beyond the one fallback in step 4. Read
+- **Never do a stage's work in this context.** Read
   `report.md` and hand-offs; do not read code, diffs or the other artifacts.
 - **Ask only what a stage returned as `needs-input`**, plus step 2's change selection. Everything
   else either continues or is one of `POLICY.md`'s stops.

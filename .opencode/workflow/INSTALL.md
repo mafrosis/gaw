@@ -3,6 +3,8 @@
 Copy the bundle into the project root, then run any `/wf-*` command. The first one bootstraps the
 project's own configuration.
 
+Needs opencode 2: the flow relies on its `subagent` tool.
+
 ## Step 1 — copy the bundle
 
 From this repository's root, with `$DEST` the new project's root:
@@ -10,7 +12,7 @@ From this repository's root, with `$DEST` the new project's root:
 ```bash
 mkdir -p "$DEST/.opencode/commands" "$DEST/.opencode/skills" "$DEST/.opencode/plugins" "$DEST/.opencode/agents"
 cp commands/wf-*.md "$DEST/.opencode/commands/"
-cp .opencode/agents/wf-stage.md "$DEST/.opencode/agents/"
+cp .opencode/agents/gaw-*.md "$DEST/.opencode/agents/"
 cp -R skills/wf-* "$DEST/.opencode/skills/"
 cp .opencode/plugins/tasks-todo-sync.ts "$DEST/.opencode/plugins/"
 cp -R .opencode/workflow .opencode/tests "$DEST/.opencode/"
@@ -27,7 +29,8 @@ itself when it loads it.
 |---|---|
 | `commands/wf-*.md` → `.opencode/commands/` | the slash commands; each stage command starts `wf-flow` at its stage, and `/wf-continue` resumes a change |
 | `skills/wf-*/SKILL.md` → `.opencode/skills/` | the workflow stages, `wf-explore`, and `wf-flow`, which runs the stages one after another |
-| `.opencode/agents/wf-stage.md` | the subagent each stage runs in, so stages do not share a context |
+| `.opencode/agents/gaw-worker.md` | the subagent that runs propose, implement, archive and update |
+| `.opencode/agents/gaw-reviewer.md` | the subagent that runs review-proposal and review |
 | `.opencode/workflow/POLICY.md` | the workflow's rules — project-neutral, not edited per project |
 | `.opencode/workflow/PROJECT.template.md` | every slot, empty; bootstrap fills it into `PROJECT.md` |
 | `.opencode/workflow/changestat.ts` | the task counter |
@@ -52,6 +55,32 @@ break.
 
 If you would rather fill it in by hand, copy `.opencode/workflow/PROJECT.template.md` to
 `.opencode/workflow/PROJECT.md` and edit it.
+
+## Optional — opencode settings
+
+Both go in any opencode configuration file: the project's, or your own global one to cover every
+project.
+
+**A model for each agent.** Left out, both run on the main session's model.
+
+```json
+{
+  "agents": {
+    "gaw-worker": { "mode": "subagent", "model": "<provider>/<model>" },
+    "gaw-reviewer": { "mode": "subagent", "model": "<provider>/<model>" }
+  }
+}
+```
+
+`mode` matters in a global file: without it, both show up as selectable modes in projects that do not
+have this bundle.
+
+**Todos.** opencode 2 has them off by default. The workflow runs without them; with them, the
+sidebar shows the stages and the tasks.
+
+```json
+{ "experimental": { "todo": true } }
+```
 
 ## Step 3 — check it resolves
 

@@ -61,7 +61,9 @@ still owes a decision record.
    reading the code is where scope errors come from.
 
 4. **Create the directory and write the artifacts in order** — `mkdir -p changes/<name>`
-   creates `changes/` too on a project's first change — using the TodoWrite tool to track them. Each builds on the last, so write them in sequence and read what you wrote.
+   creates `changes/` too on a project's first change. Where **todowrite** is available, track
+   them with it. Each builds on the last, so write them in sequence and read what you
+   wrote.
 
    **`proposal.md`** — sections:
    - **Why**: the problem or opportunity, in one or two sentences. Why now?

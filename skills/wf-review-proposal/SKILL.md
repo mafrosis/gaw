@@ -67,7 +67,7 @@ available changes.
 
 2. **Pre-flight — establish what is still unbuilt**
 
-   **Clear the todo list first.** A list you find populated at this point belongs to an earlier
+   **Clear the todo list first**, where **todowrite** is available. A list you find populated at this point belongs to an earlier
    session, and the plan about to be reviewed is one nobody has started. Call **todowrite** with an
    empty list, or re-seed it from *this* change's `tasks.md` once step 3 has read it, so a review of
    one change never reports progress against another.

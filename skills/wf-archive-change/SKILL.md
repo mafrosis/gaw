@@ -48,7 +48,7 @@ ambiguous you MUST ask rather than guess.
    Report the count. Incomplete tasks are a warning, not a block — confirm with the user
    before proceeding.
 
-   **Clear the todo list as the last act of the archive.** The move takes `tasks.md` out of
+   **Clear the todo list as the last act of the archive**, where **todowrite** is available. The move takes `tasks.md` out of
    `changes/<name>/`, so every todo now mirrors a file that is no longer there; an empty list is the
    correct state for a finished change.
 

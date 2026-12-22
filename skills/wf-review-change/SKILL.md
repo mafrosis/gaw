@@ -166,8 +166,8 @@ recommendation. With no hand-off, it is `whole`.
    `.opencode/workflow/POLICY.md` and the project slots in `PROJECT.md`, then the records under
    `{decisions-dir}` that the change touches.
 
-   **Re-seed the todo list from this change's `tasks.md`**, including its `RN.X` review-fix entries,
-   and discard whatever the session inherited. `tasks.md` is authoritative here as everywhere. The
+   Where **todowrite** is available, **re-seed the todo list from this change's `tasks.md`**,
+   including its `RN.X` review-fix entries, and discard whatever the session inherited. `tasks.md` is authoritative here as everywhere. The
    list mirrors *tasks*, so `review.md` is not tracked by it — a round's findings are not todos, and
    adding them makes the sidebar disagree with the file on the next `bun .opencode/workflow/changestat.ts` count.
 

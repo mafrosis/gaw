@@ -203,6 +203,12 @@ the answers. Inside a stage, prefer a further subagent (`explore` for reading, `
 independent check) for any wide search or second opinion whose detail the stage does not need to
 keep.
 
+### Todos are optional
+
+opencode 2 has **todowrite** off unless the user turns it on. A stage without it skips every
+instruction to seed, clear or update a todo list, says so once, and works from `tasks.md`, which is
+the record either way. A missing todo list never stops a stage.
+
 ### The hand-off
 
 Every stage ends by writing `report.md` (below), committing per its checkpoint, and returning

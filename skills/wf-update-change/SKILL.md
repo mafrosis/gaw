@@ -34,8 +34,8 @@ ambiguous you MUST ask rather than guess.
    and possibly `review.md` and `test_plan.md`. Revise only files that already exist; if an
    artifact is missing, say so and point at `/wf-propose` rather than creating it here.
 
-   **A revision to `tasks.md` obliges a re-seed of the todo list — but only once the change has
-   started**, which means at least one task in `tasks.md` is ticked. When one is, re-seed from the
+   Where **todowrite** is available, **a revision to `tasks.md` obliges a re-seed of the todo list —
+   but only once the change has started**, which means at least one task in `tasks.md` is ticked. When one is, re-seed from the
    file and in file order, before this step reports: `tasks.md` is authoritative and the list mirrors
    it, so renumbering, splitting or dropping a task leaves the list describing tasks that no longer
    exist. Re-seed from the file; never edit the file to match a list.

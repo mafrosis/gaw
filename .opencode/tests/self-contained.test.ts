@@ -245,6 +245,18 @@ describe("no backticked path names a host-project file", () => {
   }
 })
 
+describe("todos are optional", () => {
+  for (const s of skills().filter((s) => /todowrite|todo list/i.test(s.body))) {
+    test(`${s.name} says what to do without todowrite`, () => {
+      // Fails when a skill tells the model to use the list unconditionally: opencode 2 has the tool
+      // off by default, so the stage is then told to call something that is not there.
+      expect(s.body).toMatch(/\*\*todowrite\*\* is (not )?available/)
+      // Fails on another spelling of the tool's name, which the check above would not see.
+      expect(s.body).not.toMatch(/TodoWrite/)
+    })
+  }
+})
+
 describe("the bundle names no model", () => {
   /** Model families, matched as whole words. Models belong to the user's opencode configuration. */
   const MODELS =

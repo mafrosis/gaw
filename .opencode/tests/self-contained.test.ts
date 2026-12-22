@@ -105,6 +105,7 @@ const WORKFLOW_OWNED = [
   "report.md",
   "report.template.md",
   "opencode.json",
+  "opencode.jsonc",
   "gaw-worker.md",
   "gaw-reviewer.md",
   "self-contained.test.ts",
@@ -231,7 +232,7 @@ describe("no backticked path names a host-project file", () => {
         const text = span!.trim()
 
         // A path-like citation: has a slash with a name either side, or ends in a doc extension.
-        const looksLikePath = /^[\w.@-]+\/[\w./*-]*$/.test(text) || /^[\w.-]+\.(md|toml|ya?ml|json)$/.test(text)
+        const looksLikePath = /^[\w.@-]+\/[\w./*-]*$/.test(text) || /^[\w.-]+\.(md|toml|ya?ml|jsonc?)$/.test(text)
         if (!looksLikePath) continue
         if (WORKFLOW_OWNED.some((owned) => text.includes(owned))) continue
 
@@ -273,6 +274,28 @@ describe("bootstrap asks for the agents' models", () => {
     for (const text of ["`gaw-worker`", "`gaw-reviewer`", "**question**", "**Never suggest a model.**"]) {
       expect(section).toContain(text)
     }
+  })
+
+  test("the configuration it shows is one opencode accepts", () => {
+    // Fails when an answer is written in the wrong place, such as an object under `model`: the prose
+    // around the example can be read more than one way, so the example is what has to be right.
+    const blocks = [...section.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]!))
+    expect(blocks).toHaveLength(1)
+    expect(Object.keys(blocks[0])).toEqual(["agents"])
+    expect(Object.keys(blocks[0].agents).sort()).toEqual(["gaw-reviewer", "gaw-worker"])
+
+    for (const agent of Object.values<Record<string, unknown>>(blocks[0].agents)) {
+      if ("model" in agent) expect(agent.model).toMatch(/^[^/]+\/[^/]+$/)
+      else expect(agent).toEqual({ mode: "subagent" })
+    }
+  })
+
+  test("it lists the configuration files from winner to loser", () => {
+    // Fails when the order changes: the answer then goes to a file that another one overrides.
+    // opencode reads `.opencode/` after the root, and `.jsonc` after `.json`; the last one wins.
+    const files = [...section.matchAll(/^\d\. `([^`]*opencode\.jsonc?)`$/gm)].map((m) => m[1])
+
+    expect(files).toEqual([".opencode/opencode.jsonc", ".opencode/opencode.json", "opencode.jsonc", "opencode.json"])
   })
 
   test("wf-flow applies it to a project that is already bootstrapped", () => {

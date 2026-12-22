@@ -67,7 +67,8 @@ configuration:
 }
 ```
 
-"Same as the main session" is a valid answer for either. To change a model later, edit that file. To
+"Same as the main session" is a valid answer for either, and is written as `{ "mode": "subagent" }`.
+To change a model later, edit that file. To
 be asked again, delete the agent's entry.
 
 Keep these in the project rather than in your global configuration: only a project with this bundle

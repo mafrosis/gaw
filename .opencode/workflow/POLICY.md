@@ -66,23 +66,39 @@ otherwise carries on without slots.
 
 ### Agent models
 
-The bundle never names a model, so the user is asked for them. Run this when the project's opencode
-configuration has no `agents` entry for `gaw-worker` or none for `gaw-reviewer`. That covers a
-project bootstrapped before it had one; an entry, with or without a model, means it was asked.
+The bundle never names a model, so the user is asked for them. The project's opencode configuration
+can be in any of these files, listed from the one that wins to the one that loses:
 
-1. Find the project's configuration: `opencode.json` or `opencode.jsonc`, at the root or under
-   `.opencode/`. If several exist, use the one that already has `agents`, else the one under
-   `.opencode/`, which opencode reads last. If none does, it will be `opencode.json` at the root.
-2. Ask with the **question** tool, one question for each agent that has no entry. Say what it runs:
+1. `.opencode/opencode.jsonc`
+2. `.opencode/opencode.json`
+3. `opencode.jsonc`
+4. `opencode.json`
+
+Read every one that exists. An agent has been asked about if **any** of them has an entry for it under
+`agents`, with or without a model. Run the steps below when `gaw-worker` or `gaw-reviewer` has no
+entry in any of them. That covers a project bootstrapped before this step existed.
+
+1. Ask with the **question** tool, one question for each agent that has no entry. Say what it runs:
    `gaw-worker` runs propose, implement, archive and update; `gaw-reviewer` runs review-proposal and
    review. The only option to offer is "Same as the main session"; the user types anything else, as
    `<provider>/<model>`. **Never suggest a model.**
-3. Check a typed answer against the output of `opencode models`. If it is not listed, say so and ask
+2. Check a typed answer against the output of `opencode models`. If it is not listed, say so and ask
    again: a stage on a model that does not exist fails when it launches.
-4. Write each answer to `agents.<agent>.model`. For "Same as the main session", write
-   `{ "mode": "subagent" }`, which records the answer and changes nothing. Leave the rest of the
-   file, comments included, as it was.
-5. Commit that file alone, by explicit path: `chore(wf): set the stage agents' models`. If it already
+3. Write the entries to the first file in the list that exists, so that nothing overrides them. If
+   none exists, create `opencode.json`. Leave the rest of the file, comments included, as it was. A
+   model the user typed is written like `gaw-worker` here, and "Same as the main session" like
+   `gaw-reviewer`, which records the answer and changes nothing:
+
+   ```json
+   {
+     "agents": {
+       "gaw-worker": { "model": "<provider>/<model>" },
+       "gaw-reviewer": { "mode": "subagent" }
+     }
+   }
+   ```
+
+4. Commit that file alone, by explicit path: `chore(wf): set the stage agents' models`. If it already
    had uncommitted changes, leave it uncommitted and say so.
 
 opencode picks the change up while running, so carry on without a restart.

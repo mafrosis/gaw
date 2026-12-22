@@ -22,8 +22,7 @@ Copy those paths and no others. The skills and the commands sit at this reposito
 belong under `.opencode/` in the project; anything else under `.opencode/` here is this
 repository's own.
 
-The plugin imports types from the opencode plugin SDK, which opencode installs into `.opencode/`
-itself when it loads it.
+The plugin imports only types from opencode's plugin package, so there is nothing to install for it.
 
 | Path | What it is |
 |---|---|

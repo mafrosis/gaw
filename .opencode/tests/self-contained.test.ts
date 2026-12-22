@@ -321,6 +321,18 @@ describe("the flow between stages", () => {
     })
   }
 
+  for (const s of skills().filter((s) => !NOT_STAGES.has(s.name))) {
+    test(`${s.name} hands over to wf-flow when loaded directly`, () => {
+      // Fails when the guard goes missing or moves below the first instruction: the stage then runs
+      // in the main session and leaves everything it read in that context.
+      const stage = s.name.replace(/^wf-/, "").replace(/-change$/, "")
+      const guard = s.body.indexOf(`load \`wf-flow\` and start it at stage \`${stage}\``)
+
+      expect(guard).toBeGreaterThan(0)
+      expect(guard).toBeLessThan(s.body.indexOf("**Read `.opencode/workflow/POLICY.md`"))
+    })
+  }
+
   test("wf-flow launches both agents, and every stage command runs wf-flow", () => {
     // Fails when a command goes back to loading its skill directly, which runs that stage in the
     // main session and ends the flow after it.

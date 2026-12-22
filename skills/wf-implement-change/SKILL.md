@@ -10,6 +10,10 @@ metadata:
 
 Implement tasks from a change.
 
+> **This stage runs in its own subagent.** Unless your prompt says you are running as a `wf-flow`
+> stage, do nothing else here: load `wf-flow` and start it at stage `implement`, passing on what the
+> user asked for, word for word.
+
 > **Read `.opencode/workflow/POLICY.md` and `.opencode/workflow/PROJECT.md` first.** POLICY.md
 > holds the workflow's rules; PROJECT.md resolves every `{slot}` below into this project's actual
 > command or path. **If PROJECT.md is missing, or names paths this project does not have, run POLICY.md's
@@ -387,5 +391,4 @@ Then return the hand-off from `POLICY.md`'s "The hand-off":
 
 As a `wf-flow` stage, every instruction above to ask the user becomes a `stop: needs-input`
 hand-off carrying that question and your recommended answer; you are resumed with the answer and
-continue from where you stopped. Loaded directly, outside `wf-flow`, load `wf-flow` and continue
-from `next` instead of ending your turn — unless `stop` is not `none`.
+continue from where you stopped.

@@ -181,8 +181,8 @@ questions: <numbered, only when stop is needs-input: each with its options and a
 commit: <short sha, or none>
 ```
 
-A skill loaded directly in the main session, outside `wf-flow`, writes the same report and then
-loads `wf-flow` to continue from `next`, rather than ending its turn.
+A stage skill loaded directly in the main session does not run there. It loads `wf-flow` at its own
+stage, so naming a skill and running its `/wf-*` command do the same thing.
 
 ## The report
 

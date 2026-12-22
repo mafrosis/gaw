@@ -20,7 +20,7 @@
  * 7. No file in the bundle — including its own tests — reads a path outside `.opencode/`.
  * 8. No portable prose file narrates the history of the project the bundle was written in.
  * 9. Every stage skill ends with a hand-off, and neither agent can ask the user anything.
- * 10. No file in the bundle names a model.
+ * 10. No file in the bundle names a model, and bootstrap asks the user for them.
  *
  * # What it deliberately does not assert
  *
@@ -104,6 +104,7 @@ const WORKFLOW_OWNED = [
   "invariants.template.md",
   "report.md",
   "report.template.md",
+  "opencode.json",
   "gaw-worker.md",
   "gaw-reviewer.md",
   "self-contained.test.ts",
@@ -258,6 +259,30 @@ describe("the bundle names no model", () => {
       if (f.name.startsWith("agents/")) expect(f.body).not.toMatch(/^model:/m)
     })
   }
+})
+
+describe("bootstrap asks for the agents' models", () => {
+  const policy = read(join(WORKFLOW, "POLICY.md"))
+  const at = policy.indexOf("\n### Agent models\n")
+  const section = policy.slice(at, policy.indexOf("\n### ", at + 1))
+
+  test("the section exists, covers both agents, and forbids suggesting one", () => {
+    // Fails when the section is dropped or loses an agent: that agent then runs on the main
+    // session's model without the user having chosen it.
+    expect(at).toBeGreaterThan(0)
+    for (const text of ["`gaw-worker`", "`gaw-reviewer`", "**question**", "**Never suggest a model.**"]) {
+      expect(section).toContain(text)
+    }
+  })
+
+  test("wf-flow applies it to a project that is already bootstrapped", () => {
+    // Fails when wf-flow runs it only with the rest of bootstrap: a project with a PROJECT.md is then
+    // never asked.
+    const flow = read(join(SKILLS, "wf-flow", "SKILL.md"))
+    const step = flow.slice(flow.indexOf("1. **Bootstrap"), flow.indexOf("2. **Resolve"))
+
+    expect(step).toContain('"Agent models"')
+  })
 })
 
 describe("no portable file narrates the history of the project it came from", () => {

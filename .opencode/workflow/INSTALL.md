@@ -56,27 +56,29 @@ break.
 If you would rather fill it in by hand, copy `.opencode/workflow/PROJECT.template.md` to
 `.opencode/workflow/PROJECT.md` and edit it.
 
-## Optional — opencode settings
-
-Both go in any opencode configuration file: the project's, or your own global one to cover every
-project.
-
-**A model for each agent.** Left out, both run on the main session's model.
+It then asks which model each agent should run on, and commits the answers to the project's opencode
+configuration:
 
 ```json
 {
   "agents": {
-    "gaw-worker": { "mode": "subagent", "model": "<provider>/<model>" },
-    "gaw-reviewer": { "mode": "subagent", "model": "<provider>/<model>" }
+    "gaw-worker": { "model": "<provider>/<model>" },
+    "gaw-reviewer": { "model": "<provider>/<model>" }
   }
 }
 ```
 
-`mode` matters in a global file: without it, both show up as selectable modes in projects that do not
-have this bundle.
+"Same as the main session" is a valid answer for either. To change a model later, edit that file. To
+be asked again, delete the agent's entry.
 
-**Todos.** opencode 2 has them off by default. The workflow runs without them; with them, the
-sidebar shows the stages and the tasks.
+Keep these in the project rather than in your global configuration: only a project with this bundle
+has the agents, and a committed file gives every machine the same models. Everyone who works on the
+project then needs access to those models.
+
+## Optional — todos
+
+opencode 2 has them off by default. The workflow runs without them; with them, the sidebar shows the
+stages and the tasks. In the project's configuration or your global one:
 
 ```json
 { "experimental": { "todo": true } }

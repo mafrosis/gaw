@@ -40,7 +40,8 @@ cp -R .opencode/workflow .opencode/tests "$DEST/.opencode/"
 ```
 
 Then run any `/wf-*` command. The first one writes `.opencode/workflow/PROJECT.md` from the
-template, proposing a value for every slot and confirming it with you.
+template, proposing a value for every slot and confirming it with you. It then asks which model each
+of the two agents should run on, and writes that to the project's opencode configuration.
 
 ## Counting tasks
 

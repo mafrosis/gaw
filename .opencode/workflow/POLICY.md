@@ -58,11 +58,34 @@ Run this when `.opencode/workflow/PROJECT.md` is **missing**, or **stale** — a
    has no command for is `none`, which every step reports as skipped.
 6. Check that each command's entry point exists — the target is in the Makefile, the script is
    in package.json. Do not run the suites.
-7. Commit it alone, by explicit path: `docs(wf): bootstrap PROJECT.md`. Then carry on with the
-   step that was asked for.
+7. Commit it alone, by explicit path: `docs(wf): bootstrap PROJECT.md`. Then do "Agent models"
+   below, and carry on with the step that was asked for.
 
 `/wf-explore` is read-only: it reports a missing or stale `PROJECT.md`, offers to bootstrap, and
 otherwise carries on without slots.
+
+### Agent models
+
+The bundle never names a model, so the user is asked for them. Run this when the project's opencode
+configuration has no `agents` entry for `gaw-worker` or none for `gaw-reviewer`. That covers a
+project bootstrapped before it had one; an entry, with or without a model, means it was asked.
+
+1. Find the project's configuration: `opencode.json` or `opencode.jsonc`, at the root or under
+   `.opencode/`. If several exist, use the one that already has `agents`, else the one under
+   `.opencode/`, which opencode reads last. If none does, it will be `opencode.json` at the root.
+2. Ask with the **question** tool, one question for each agent that has no entry. Say what it runs:
+   `gaw-worker` runs propose, implement, archive and update; `gaw-reviewer` runs review-proposal and
+   review. The only option to offer is "Same as the main session"; the user types anything else, as
+   `<provider>/<model>`. **Never suggest a model.**
+3. Check a typed answer against the output of `opencode models`. If it is not listed, say so and ask
+   again: a stage on a model that does not exist fails when it launches.
+4. Write each answer to `agents.<agent>.model`. For "Same as the main session", write
+   `{ "mode": "subagent" }`, which records the answer and changes nothing. Leave the rest of the
+   file, comments included, as it was.
+5. Commit that file alone, by explicit path: `chore(wf): set the stage agents' models`. If it already
+   had uncommitted changes, leave it uncommitted and say so.
+
+opencode picks the change up while running, so carry on without a restart.
 
 ### Everything else is created on first use
 
@@ -154,8 +177,8 @@ stage's reasoning, and so the orchestrator's own context holds only hand-offs an
 orchestrator reads `report.md` and the hand-off; it does not read code.
 
 There are two agents so that the stages that judge work can be configured apart from the stages
-that produce it. **The bundle never names a model.** An agent the user has not given one runs on the
-main session's model; `INSTALL.md` says how to give it one.
+that produce it. **The bundle never names a model.** Bootstrap asks the user for them; an
+agent without one runs on the main session's model.
 
 A stage running as a subagent **never asks the user directly**: neither agent has a
 question tool. Wherever a skill says to ask, the stage instead ends with a hand-off whose `stop` is

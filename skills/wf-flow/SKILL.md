@@ -29,7 +29,8 @@ request. Optionally a **bound**: "only", "stop after <stage>", "up to <stage>".
 ## Steps
 
 1. **Bootstrap, here.** If `PROJECT.md` needs bootstrapping, do it now, in this session: it asks
-   the user questions, and a stage subagent cannot.
+   the user questions, and a stage subagent cannot. Then do the same for
+   `POLICY.md`'s "Agent models", which also applies to a project that already has a `PROJECT.md`.
 
 2. **Resolve the change and the starting stage.**
    - `propose` with a description: the stage derives the name; pass the description through.

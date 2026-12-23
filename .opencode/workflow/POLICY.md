@@ -1,5 +1,7 @@
 # Workflow policy
 
+Version: 2.3
+
 The rules of the change workflow itself. This file is **project-neutral**: it is part of the
 `.opencode/` bundle and moves with it. Everything that varies between projects — the gate
 commands, which directories hold production code, where decision records live — is declared in
@@ -372,6 +374,15 @@ counter, the checkbox parser, the todo-sync plugin — and `.opencode/tests/self
 fails when a skill cites a command, slot or path the bundle does not carry, which is the mistake
 this class of change makes. What is left is prose, and a review round applied to prose produces
 prose findings; a review round reviewing a change to the review step is also circular.
+
+### One version for the whole bundle
+
+The skills, the agents and this file only work as a set, so they carry one version: `version` in
+each skill's frontmatter, a comment in each agent's (opencode warns about fields it does not know),
+and the line at the top of this file. **A commit that changes
+how the workflow behaves raises all of them**: the minor number for an ordinary change, the major
+number when a project must do something beyond copying the files again. The bundle's tests fail when
+they differ, which in a project means it was only partly reinstalled.
 
 ### Three things this does not license
 

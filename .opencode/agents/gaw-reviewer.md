@@ -1,6 +1,7 @@
 ---
 description: Runs one review stage of the GAW change workflow - review-proposal or review. Launched by the wf-flow skill only.
 mode: subagent
+# version: "2.3"
 permissions:
   - action: question
     resource: "*"

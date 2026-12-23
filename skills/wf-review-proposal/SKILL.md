@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: mafrosis
   derived-from: "OpenSpec, https://github.com/Fission-AI/OpenSpec"
-  version: "1.0"
+  version: "2.3"
 ---
 
 Provide a critical review of a change proposal BEFORE implementation, then refine it.

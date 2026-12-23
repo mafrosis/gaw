@@ -100,3 +100,6 @@ Directly. A `wf-*` skill, a `wf-*` command, `POLICY.md`, the counter, the parser
 direct commit with the bundle's tests green: no change directory, no proposal, no review round. The
 workflow is prose, and running the pipeline on the pipeline costs more than the sentence it
 corrects.
+
+Every skill and agent, and `POLICY.md`, carries the same version. Raise them together when the
+workflow's behaviour changes; the bundle's tests fail when they differ.

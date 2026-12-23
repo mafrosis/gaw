@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: mafrosis
   derived-from: "OpenSpec, https://github.com/Fission-AI/OpenSpec"
-  version: "1.0"
+  version: "2.3"
 ---
 
 Archive a completed change by moving it under `changes/archive/`.

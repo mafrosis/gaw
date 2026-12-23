@@ -4,7 +4,7 @@ description: Carry an existing change on through the workflow, stage by stage, u
 license: MIT
 metadata:
   author: mafrosis
-  version: "1.0"
+  version: "2.3"
 ---
 
 Run the change workflow from a stage, and keep going until a human is needed.

@@ -1,6 +1,7 @@
 ---
 description: Runs one stage of the GAW change workflow that produces work - implement, archive or update. Launched by the wf-flow skill only.
 mode: subagent
+# version: "2.3"
 permissions:
   - action: question
     resource: "*"

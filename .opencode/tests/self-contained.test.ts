@@ -21,6 +21,7 @@
  * 8. No portable prose file narrates the history of the project the bundle was written in.
  * 9. Every stage skill ends with a hand-off, and neither agent can ask the user anything.
  * 10. No file in the bundle names a model, and bootstrap asks the user for them.
+ * 11. Every skill, both agents and `POLICY.md` carry the same version.
  *
  * # What it deliberately does not assert
  *
@@ -445,6 +446,24 @@ describe("the flow between stages", () => {
     expect(commands.length).toBeGreaterThanOrEqual(6)
     for (const c of commands) expect([c.name, c.body.includes("load `wf-flow`")]).toEqual([c.name, true])
   })
+})
+
+describe("the bundle carries one version", () => {
+  const version = read(join(WORKFLOW, "POLICY.md")).match(/^Version: (\d+\.\d+)$/m)?.[1]
+
+  test("POLICY.md states it", () => {
+    // Fails when the line is dropped or malformed: the comparisons below would then have no reference.
+    expect(version).toBeDefined()
+  })
+
+  for (const f of files().filter((f) => /^(skills|agents)\//.test(f.name))) {
+    test(f.name, () => {
+      // Fails when a file is added without a version, or one is raised without the others. In a
+      // project it means the bundle was only partly reinstalled.
+      const front = f.body.split(/^---$/m)[1]!
+      expect(front.match(/^(?: {2}|# )version: "(.+)"$/m)?.[1]).toBe(version!)
+    })
+  }
 })
 
 describe("PROJECT.template.md declares what POLICY.md requires", () => {

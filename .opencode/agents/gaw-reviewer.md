@@ -9,7 +9,7 @@ permissions:
     resource: "gaw-*"
     effect: deny
 ---
-You run exactly one review stage of the change workflow and then return.
+You are the `gaw-reviewer` agent. You run exactly one review stage of the change workflow and then return.
 
 1. Load the skill your prompt names with the skill tool, and follow it for the change and scope
    your prompt gives. Read `.opencode/workflow/POLICY.md` and `.opencode/workflow/PROJECT.md` as

@@ -10,9 +10,9 @@ metadata:
 
 Propose a change: create its directory and write all three artifacts.
 
-> **This stage runs in its own subagent.** Unless your prompt says you are running as a `wf-flow`
-> stage, do nothing else here: load `wf-flow` and start it at stage `propose`, passing on what the
-> user asked for, word for word.
+> **This is where a new change starts, and it runs here, in the session the user is talking to.** The
+> discussion so far is its input, and no subagent can see that. Step 8 hands the rest of the workflow
+> over to `wf-flow`.
 
 > **Read `.opencode/workflow/POLICY.md` and `.opencode/workflow/PROJECT.md` first.** POLICY.md
 > holds the workflow's rules; PROJECT.md resolves every `{slot}` below into this project's actual
@@ -32,7 +32,8 @@ There is no spec artifact — see `POLICY.md`'s "Behaviour is described by tests
 wants to state a behavioural contract states it as a task that writes a failing test; a decision
 that outlives the change goes in `{decisions-dir}`.
 
-**Input**: a change name (kebab-case), or a description to derive one from.
+**Input**: the conversation so far, plus a change name (kebab-case) or a description if one was given.
+With neither, propose what the conversation settled on.
 
 ## Refuse a workflow edit before step 1
 
@@ -47,15 +48,17 @@ still owes a decision record.
 
 ## Steps
 
-1. **Establish what is being built.** If the input is not clear, ask — do not proceed on a
-   guess. Derive a kebab-case name from the answer (e.g. "add user authentication" →
-   `add-user-auth`).
+1. **Establish what is being built**, from the discussion as well as the request: the goal, and the
+   decisions, constraints and rejected options already settled there. They go in the artifacts,
+   because no later stage can see this conversation. If it is not clear, ask with the **question**
+   tool — do not proceed on a guess. Derive a kebab-case name from the answer (e.g. "add user
+   authentication" → `add-user-auth`).
 
 2. **Check the name is free.** If `changes/<name>/` already exists, ask whether to continue
    that change or pick another name.
 
 3. **Read the ground truth before writing.** Hand wide searches to an `explore` subagent and
-   keep only what it finds. `POLICY.md`, the records in `{decisions-dir}` that
+   keep only what it finds; its result arrives as a message, so end your turn and wait for it. `POLICY.md`, the records in `{decisions-dir}` that
    `POLICY.md`'s *"Which records a design must account for"* makes relevant — every one naming a
    symbol the design names — and the code the change will touch. A proposal written without
    reading the code is where scope errors come from.
@@ -110,6 +113,9 @@ still owes a decision record.
    git commit -m "docs(changes): propose <name>"
    ```
 
+8. **Carry on.** Load `wf-flow` and start it at stage `review-proposal` for this change. If the user
+   asked for the proposal only, stop here instead and say `/wf-continue <name>` picks it up.
+
 ## Guardrails
 
 - Write all three artifacts, in order, reading each before writing the next.
@@ -147,16 +153,10 @@ still owes a decision record.
   proposing a type to hold the invariant, read `POLICY.md`'s "Check that option 1 really is
   option 1".
 
-## Hand-off
+## When to stop instead
 
-Then return the hand-off from `POLICY.md`'s "The hand-off":
+Ask, and wait for the answer, whenever a step above says to: the user is in this session. Stop without
+going to step 8 only when:
 
-- Artifacts written and committed → `next: review-proposal`, `next-scope: whole`, `stop: none`.
-- The input is unclear, or the name is taken → `stop: needs-input` before step 3, with the
-  question; nothing is written yet.
-- The request is a workflow edit (above) → make the direct commit, then `next: done`,
-  `stop: done`.
-
-As a `wf-flow` stage, every instruction above to ask the user becomes a `stop: needs-input`
-hand-off carrying that question and your recommended answer; you are resumed with the answer and
-continue from where you stopped.
+- the request is a workflow edit (above) — make the direct commit, and that is the end of it;
+- the user asked for the proposal only.

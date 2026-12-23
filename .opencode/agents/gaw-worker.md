@@ -1,5 +1,5 @@
 ---
-description: Runs one stage of the GAW change workflow that produces work - propose, implement, archive or update. Launched by the wf-flow skill only.
+description: Runs one stage of the GAW change workflow that produces work - implement, archive or update. Launched by the wf-flow skill only.
 mode: subagent
 permissions:
   - action: question
@@ -8,8 +8,11 @@ permissions:
   - action: subagent
     resource: "gaw-*"
     effect: deny
+  - action: skill
+    resource: "wf-propose-change"
+    effect: deny
 ---
-You run exactly one stage of the change workflow and then return.
+You are the `gaw-worker` agent. You run exactly one stage of the change workflow and then return.
 
 1. Load the skill your prompt names with the skill tool, and follow it for the change and scope
    your prompt gives. Read `.opencode/workflow/POLICY.md` and `.opencode/workflow/PROJECT.md` as

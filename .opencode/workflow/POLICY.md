@@ -79,8 +79,8 @@ Read every one that exists. An agent has been asked about if **any** of them has
 entry in any of them. That covers a project bootstrapped before this step existed.
 
 1. Ask with the **question** tool, one question for each agent that has no entry. Say what it runs:
-   `gaw-worker` runs propose, implement, archive and update; `gaw-reviewer` runs review-proposal and
-   review. The only option to offer is "Same as the main session"; the user types anything else, as
+   `gaw-worker` runs implement, archive and update; `gaw-reviewer` runs review-proposal and review.
+   Propose is neither: it runs on the main session's model. The only option to offer is "Same as the main session"; the user types anything else, as
    `<provider>/<model>`. **Never suggest a model.**
 2. Check a typed answer against the output of `opencode models`. If it is not listed, say so and ask
    again: a stage on a model that does not exist fails when it launches.
@@ -156,8 +156,9 @@ and `test_plan.md` once those steps have run.
 
 ### The flow continues until a human is needed
 
-Every `/wf-*` command except `/wf-explore` runs the `wf-flow` skill, starting at that command's
-stage. It runs each stage, reads the stage's hand-off, and **starts the next stage without
+Every new change starts with `/wf-propose`, which hands over to the `wf-flow` skill when the proposal
+is committed. Every other `/wf-*` command except `/wf-explore` runs `wf-flow` directly, starting at
+that command's stage. `wf-flow` runs each stage, reads the stage's hand-off, and **starts the next stage without
 asking** — the commits are checkpoints, not pauses. It stops only on one of these:
 
 | Stop | When |
@@ -187,9 +188,14 @@ reason to stop, a passing commit is not a reason to stop, and neither is the len
 
 ### Stages run in isolated contexts
 
-`wf-flow` is a thin orchestrator. It runs each stage in a **fresh subagent** — `gaw-reviewer`
-for review-proposal and review, `gaw-worker` for every other stage — so the code one stage read does not crowd the next
-stage's reasoning, and so the orchestrator's own context holds only hand-offs and reports. The
+**Propose runs in the main session, never in a subagent.** Its input is the discussion with the user,
+which a subagent cannot see, and it is where questions are cheapest to ask. Its output is the
+opposite: every later stage works from the artifacts alone, so whatever the discussion settled has to
+be in them.
+
+From there `wf-flow` is a thin orchestrator. It runs each stage in a **fresh subagent** —
+`gaw-reviewer` for review-proposal and review, `gaw-worker` for implement, archive and update — so the
+code one stage read does not crowd the next stage's reasoning, and so all the orchestrator adds to its own context is hand-offs and reports. The
 orchestrator reads `report.md` and the hand-off; it does not read code.
 
 There are two agents so that the stages that judge work can be configured apart from the stages
@@ -211,7 +217,7 @@ the record either way. A missing todo list never stops a stage.
 
 ### The hand-off
 
-Every stage ends by writing `report.md` (below), committing per its checkpoint, and returning
+Every stage `wf-flow` runs ends by writing `report.md` (below), committing per its checkpoint, and returning
 exactly this block as its final message:
 
 ```
@@ -219,15 +225,15 @@ WF-HANDOFF
 change: <name>
 stage: <the stage just run>
 outcome: <verdict or result, a few words>
-next: <propose | review-proposal | implement | review | archive | update | done>
+next: <review-proposal | implement | review | archive | update | done>
 next-scope: <whole | task group N | surface <what> | targeted: <the check> | none>
 stop: <none | needs-input | parked | blocked | done>
 questions: <numbered, only when stop is needs-input: each with its options and a recommendation>
 commit: <short sha, or none>
 ```
 
-A stage skill loaded directly in the main session does not run there. It loads `wf-flow` at its own
-stage, so naming a skill and running its `/wf-*` command do the same thing.
+Propose has no hand-off: it writes `report.md`, commits, and starts `wf-flow` itself. Any other stage
+skill loaded directly in the main session does not run there. It loads `wf-flow` at its own stage, so naming a skill and running its `/wf-*` command do the same thing.
 
 ## The report
 

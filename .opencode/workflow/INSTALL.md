@@ -28,7 +28,7 @@ The plugin imports only types from opencode's plugin package, so there is nothin
 |---|---|
 | `commands/wf-*.md` → `.opencode/commands/` | the slash commands; each stage command starts `wf-flow` at its stage, and `/wf-continue` resumes a change |
 | `skills/wf-*/SKILL.md` → `.opencode/skills/` | the workflow stages, `wf-explore`, and `wf-flow`, which runs the stages one after another |
-| `.opencode/agents/gaw-worker.md` | the subagent that runs propose, implement, archive and update |
+| `.opencode/agents/gaw-worker.md` | the subagent that runs implement, archive and update |
 | `.opencode/agents/gaw-reviewer.md` | the subagent that runs review-proposal and review |
 | `.opencode/workflow/POLICY.md` | the workflow's rules — project-neutral, not edited per project |
 | `.opencode/workflow/PROJECT.template.md` | every slot, empty; bootstrap fills it into `PROJECT.md` |
@@ -91,7 +91,8 @@ bun .opencode/workflow/changestat.ts     # "no active changes" on a fresh projec
 cd .opencode && bun test tests/          # green, including the self-containment test
 ```
 
-Then `/wf-propose` something small. The flow carries it through review-proposal, implement,
+Then `/wf-propose` something small. Every change starts there, in the session you are talking to, and
+any discussion before it counts as input. The flow then carries it through review-proposal, implement,
 review and archive on its own, stopping only when it needs you; `report.md` in the change's
 directory is the one file to read. A project with a task
 runner may give the bundle's tests a target of its own and list it under `PROJECT.md`'s

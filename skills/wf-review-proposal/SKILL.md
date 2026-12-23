@@ -10,9 +10,9 @@ metadata:
 
 Provide a critical review of a change proposal BEFORE implementation, then refine it.
 
-> **This stage runs in its own subagent.** Unless your prompt says you are running as a `wf-flow`
-> stage, do nothing else here: load `wf-flow` and start it at stage `review-proposal`, passing on what the
-> user asked for, word for word.
+> **Only the `gaw-worker` and `gaw-reviewer` agents carry out this skill.** If you are neither, you
+> are the main session: load `wf-flow` and start it at stage `review-proposal`, passing on what the user asked
+> for, word for word. Read no further here.
 
 > **Read `.opencode/workflow/POLICY.md` and `.opencode/workflow/PROJECT.md` first.** POLICY.md
 > holds the workflow's rules; PROJECT.md resolves every `{slot}` below into this project's actual
@@ -20,8 +20,8 @@ Provide a critical review of a change proposal BEFORE implementation, then refin
 > "Bootstrap" first.** A slot left empty or `none` is **skipped, and you say it was skipped** — an
 > unrun check and a passing one must never read alike.
 
-This is an **agent-driven** operation. You critique the plan yourself (with full conversation
-context) and **rewrite the change's artifacts to correct what you found**. This step runs
+This is an **agent-driven** operation. You critique the plan yourself, from
+its artifacts and the code, and **rewrite the change's artifacts to correct what you found**. This step runs
 **pre-implementation only** and NEVER edits code.
 
 **Correcting the proposal here is the point of the step.** Nothing is built yet, so a task

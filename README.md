@@ -11,7 +11,7 @@ project's; nothing here is specific to the repository it was written in.
 |---|---|
 | `skills/wf-*/SKILL.md` | the workflow's stages, `wf-explore`, and `wf-flow`, which runs the stages one after another |
 | `commands/wf-*.md` | the slash commands; each starts `wf-flow` at its stage, and `/wf-continue` resumes a change |
-| `.opencode/agents/gaw-worker.md` | the subagent that runs propose, implement, archive and update |
+| `.opencode/agents/gaw-worker.md` | the subagent that runs implement, archive and update |
 | `.opencode/agents/gaw-reviewer.md` | the subagent that runs review-proposal and review |
 | `.opencode/workflow/POLICY.md` | the rules, project-neutral; not edited per project |
 | `.opencode/workflow/PROJECT.template.md` | every slot, empty; the project's copy is its own |

@@ -349,11 +349,14 @@ describe("no portable file narrates the history of the project it came from", ()
 })
 
 describe("the flow between stages", () => {
-  /** The skills that are not stages: one is a conversation, the other runs the stages. */
-  const NOT_STAGES = new Set(["wf-explore", "wf-flow"])
+  /**
+   * The skills that do not run in a subagent: a conversation, the stage whose input is the
+   * conversation, and the one that runs the rest.
+   */
+  const MAIN_SESSION = new Set(["wf-explore", "wf-propose-change", "wf-flow"])
   const AGENTS = ["gaw-worker", "gaw-reviewer"]
 
-  for (const s of skills().filter((s) => !NOT_STAGES.has(s.name))) {
+  for (const s of skills().filter((s) => !MAIN_SESSION.has(s.name))) {
     test(`${s.name} ends with a hand-off`, () => {
       // Fails when a stage skill loses its "## Hand-off" section, or it stops being the last one:
       // the orchestrator then gets no next stage and the flow halts after it.
@@ -375,13 +378,16 @@ describe("the flow between stages", () => {
       expect(front).toContain('- action: question\n    resource: "*"\n    effect: deny')
       expect(front).toContain('- action: subagent\n    resource: "gaw-*"\n    effect: deny')
 
+      // Fails when the agent does not say who it is: the stage skills' first line asks.
+      expect(read(join(BUNDLE, "agents", `${agent}.md`))).toContain(`You are the \`${agent}\` agent.`)
+
       // Fails when the agent is hidden: opencode then leaves it out of the list the orchestrator
       // chooses from.
       expect(front).not.toMatch(/^hidden: true$/m)
     })
   }
 
-  for (const s of skills().filter((s) => !NOT_STAGES.has(s.name))) {
+  for (const s of skills().filter((s) => !MAIN_SESSION.has(s.name))) {
     test(`${s.name} hands over to wf-flow when loaded directly`, () => {
       // Fails when the guard goes missing or moves below the first instruction: the stage then runs
       // in the main session and leaves everything it read in that context.
@@ -393,16 +399,32 @@ describe("the flow between stages", () => {
     })
   }
 
-  test("wf-flow launches both agents, and every stage command runs wf-flow", () => {
+  test("propose runs in the main session, then starts wf-flow at the next stage", () => {
+    // Fails when propose is sent to a subagent, which cannot see the discussion it is written from,
+    // or when it stops handing over and the flow ends after the proposal.
+    const propose = read(join(SKILLS, "wf-propose-change", "SKILL.md"))
+    const flow = read(join(SKILLS, "wf-flow", "SKILL.md"))
+    const launch = flow.slice(flow.indexOf("4. **Run the stage.**"), flow.indexOf("5. **Read the hand-off.**"))
+
+    expect(propose).toContain("Load `wf-flow` and start it at stage `review-proposal`")
+    expect(launch).not.toMatch(/propose-change|`propose`/)
+    expect(read(join(COMMANDS, "wf-propose.md"))).toContain("load `wf-propose-change`")
+
+    // Fails without the skill rule: the worker could still be told to write a proposal blind.
+    const worker = read(join(BUNDLE, "agents", "gaw-worker.md")).split("---")[1]!
+    expect(worker).toContain('- action: skill\n    resource: "wf-propose-change"\n    effect: deny')
+  })
+
+  test("wf-flow launches both agents, and every other stage command runs wf-flow", () => {
     // Fails when a command goes back to loading its skill directly, which runs that stage in the
     // main session and ends the flow after it.
     const flow = read(join(SKILLS, "wf-flow", "SKILL.md"))
     for (const agent of AGENTS) expect(flow).toContain(`agent: "${agent}"`)
 
     const commands = markdown(COMMANDS, "commands").filter(
-      (f) => f.name.match(/\/wf-[^/]+\.md$/) && !f.name.endsWith("/wf-explore.md"),
+      (f) => f.name.match(/\/wf-[^/]+\.md$/) && !/\/wf-(explore|propose)\.md$/.test(f.name),
     )
-    expect(commands.length).toBeGreaterThanOrEqual(7)
+    expect(commands.length).toBeGreaterThanOrEqual(6)
     for (const c of commands) expect([c.name, c.body.includes("load `wf-flow`")]).toEqual([c.name, true])
   })
 })

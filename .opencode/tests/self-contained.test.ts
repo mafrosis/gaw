@@ -423,6 +423,11 @@ describe("the flow between stages", () => {
     expect(launch).not.toMatch(/propose-change|`propose`/)
     expect(read(join(COMMANDS, "wf-propose.md"))).toContain("load `wf-propose-change`")
 
+    // Fails when propose stops asking: it then writes a proposal for whatever it guesses was meant.
+    const first = propose.slice(propose.indexOf("1. **Establish"), propose.indexOf("2. **Check the name"))
+    expect(first).toContain("**question**")
+    expect(first).toContain("**If you are unsure which of these applies, ask.**")
+
     // Fails without the skill rule: the worker could still be told to write a proposal blind.
     const worker = read(join(BUNDLE, "agents", "gaw-worker.md")).split("---")[1]!
     expect(worker).toContain('- action: skill\n    resource: "wf-propose-change"\n    effect: deny')

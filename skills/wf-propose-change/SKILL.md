@@ -1,6 +1,6 @@
 ---
 name: wf-propose-change
-description: Propose a new change and generate all its artifacts in one step. Use when the user wants to describe what they want to build and get a proposal, design and task list ready for implementation.
+description: Propose a new change and generate all its artifacts in one step. Use when the user wants a proposal, design and task list for something they describe now or have been discussing in this session.
 license: MIT
 metadata:
   author: mafrosis
@@ -32,8 +32,8 @@ There is no spec artifact — see `POLICY.md`'s "Behaviour is described by tests
 wants to state a behavioural contract states it as a task that writes a failing test; a decision
 that outlives the change goes in `{decisions-dir}`.
 
-**Input**: the conversation so far, plus a change name (kebab-case) or a description if one was given.
-With neither, propose what the conversation settled on.
+**Input**: what to build. It may be in the message that asked for this, or earlier in the conversation,
+or in neither. Step 1 finds it, and asks if it cannot.
 
 ## Refuse a workflow edit before step 1
 
@@ -48,10 +48,20 @@ still owes a decision record.
 
 ## Steps
 
-1. **Establish what is being built**, from the discussion as well as the request: the goal, and the
-   decisions, constraints and rejected options already settled there. They go in the artifacts,
-   because no later stage can see this conversation. If it is not clear, ask with the **question**
-   tool — do not proceed on a guess. Derive a kebab-case name from the answer (e.g. "add user
+1. **Establish what is being built.** Look in the message that asked for this, then in the
+   conversation before it. Ask with the **question** tool, before reading any code, when:
+   - **neither says** — the session is new, or holds nothing to build: ask what to propose;
+   - **more than one thing fits** — list them as the options, the most recently discussed first;
+   - **it was discussed but not settled** — ask about the point still open, not the whole idea;
+   - **the only candidate already has a change**, active or archived — ask what is wanted instead.
+
+   **If you are unsure which of these applies, ask.** A wrong guess costs a whole proposal and its
+   review; the question costs one line. When it is clear, say in one line what you are about to
+   propose, and go on without waiting.
+
+   Then collect what the conversation settled: the goal, the decisions, the constraints, the options
+   rejected and why. They go in the artifacts, because no later stage can see this conversation.
+   Derive a kebab-case name from the answer (e.g. "add user
    authentication" → `add-user-auth`).
 
 2. **Check the name is free.** If `changes/<name>/` already exists, ask whether to continue
@@ -119,7 +129,8 @@ still owes a decision record.
 ## Guardrails
 
 - Write all three artifacts, in order, reading each before writing the next.
-- Prefer a decision over a question, but ask when the answer would change the task list.
+- Once what to build is established, prefer a decision over a question, but ask when the answer would
+  change the task list.
 - Do not invent scope. A task nobody asked for is the fault `/wf-review-proposal` exists
   to catch.
 - Durable artifacts cite **symbols**, never `file:line` — a line number is a scheduled

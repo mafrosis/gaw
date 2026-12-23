@@ -55,8 +55,8 @@ break.
 If you would rather fill it in by hand, copy `.opencode/workflow/PROJECT.template.md` to
 `.opencode/workflow/PROJECT.md` and edit it.
 
-It then asks which model each agent should run on, and commits the answers to the project's opencode
-configuration:
+It then asks for each agent's **default model for the whole project**. The answers are committed to the
+project's opencode configuration, and every later session uses them without asking again:
 
 ```json
 {
@@ -68,8 +68,7 @@ configuration:
 ```
 
 "Same as the main session" is a valid answer for either, and is written as `{ "mode": "subagent" }`.
-To change a model later, edit that file. To
-be asked again, delete the agent's entry.
+To change a model later, edit that file. To be asked again, delete the agent's entry.
 
 Keep these in the project rather than in your global configuration: only a project with this bundle
 has the agents, and a committed file gives every machine the same models. Everyone who works on the

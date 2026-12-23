@@ -288,6 +288,19 @@ describe("bootstrap asks for the agents' models", () => {
     }
   })
 
+  test("each question says the choice is for the project and lasts", () => {
+    // Fails when a question stops saying so: the user sees the question and not this section, and
+    // takes a default for every future session to be a choice about the run in hand.
+    const questions = [...section.matchAll(/(?:^ {3}> .*\n)+/gm)].map(([q]) => q.replace(/\s*\n {3}> /g, " "))
+    expect(questions).toHaveLength(2)
+
+    for (const [i, agent] of ["gaw-worker", "gaw-reviewer"].entries()) {
+      expect(questions[i]).toContain(`Project default model for \`${agent}\``)
+      expect(questions[i]).toContain("saved in this project's opencode configuration")
+      expect(questions[i]).toContain("every future session")
+    }
+  })
+
   test("the configuration it shows is one opencode accepts", () => {
     // Fails when an answer is written in the wrong place, such as an object under `model`: the prose
     // around the example can be read more than one way, so the example is what has to be right.

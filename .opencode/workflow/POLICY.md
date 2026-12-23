@@ -78,10 +78,20 @@ Read every one that exists. An agent has been asked about if **any** of them has
 `agents`, with or without a model. Run the steps below when `gaw-worker` or `gaw-reviewer` has no
 entry in any of them. That covers a project bootstrapped before this step existed.
 
-1. Ask with the **question** tool, one question for each agent that has no entry. Say what it runs:
-   `gaw-worker` runs implement, archive and update; `gaw-reviewer` runs review-proposal and review.
-   Propose is neither: it runs on the main session's model. The only option to offer is "Same as the main session"; the user types anything else, as
-   `<provider>/<model>`. **Never suggest a model.**
+1. Ask with the **question** tool, one question for each agent that has no entry. The user may see
+   nothing but the question, and may take it for a choice about this run only, so ask in these words:
+
+   > **Project default model for `gaw-worker`** — it runs implement, archive and update. This is saved
+   > in this project's opencode configuration and used for every change in every future session, not
+   > just this one. Which model?
+
+   > **Project default model for `gaw-reviewer`** — it runs review-proposal and review. This is saved
+   > in this project's opencode configuration and used for every change in every future session, not
+   > just this one. Which model?
+
+   Offer one option, "Same as the main session", described as "always follow whichever model the main
+   session is on". The user types anything else, as `<provider>/<model>`. **Never suggest a model.**
+   Propose uses neither agent: it runs on the main session's model.
 2. Check a typed answer against the output of `opencode models`. If it is not listed, say so and ask
    again: a stage on a model that does not exist fails when it launches.
 3. Write the entries to the first file in the list that exists, so that nothing overrides them. If
@@ -100,6 +110,7 @@ entry in any of them. That covers a project bootstrapped before this step existe
 
 4. Commit that file alone, by explicit path: `chore(wf): set the stage agents' models`. If it already
    had uncommitted changes, leave it uncommitted and say so.
+5. Say what was saved for each agent and in which file, and that editing that file changes it.
 
 opencode picks the change up while running, so carry on without a restart.
 
